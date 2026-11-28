@@ -2,14 +2,20 @@ name: Workflow tests
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, closed]
   push:
     branches: [main]
 
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   workflow-tests:
+    if: github.event.action != 'closed'
     name: Workflow tests
     # Public repository: GitHub-hosted runners only.
     runs-on: ubuntu-latest
